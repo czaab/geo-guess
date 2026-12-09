@@ -1,0 +1,61 @@
+{
+  "expo": {
+    "name": "Podchody",
+    "slug": "podchody",
+    "scheme": "podchody",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.podchody.app"
+    },
+    "android": {
+      "package": "com.podchody.app",
+      "adaptiveIcon": {
+        "backgroundColor": "#E6F4FE",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "output": "single"
+    },
+    "plugins": [
+      [
+        "expo-router",
+        {
+          "headers": {
+            "Cross-Origin-Embedder-Policy": "credentialless",
+            "Cross-Origin-Opener-Policy": "same-origin"
+          }
+        }
+      ],
+      "expo-sqlite",
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Podchody sprawdzają Twoją pozycję, żeby ocenić, czy dotarłeś do punktu."
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Podchody potrzebują dostępu do zdjęć, żeby dodać zdjęcie jako podpowiedź.",
+          "cameraPermission": "Podchody potrzebują aparatu, żeby zrobić zdjęcie podpowiedzi."
+        }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Podchody potrzebują mikrofonu, żeby nagrać podpowiedź głosową."
+        }
+      ],
+      "expo-sharing"
+    ]
+  }
+}
