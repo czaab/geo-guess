@@ -1,0 +1,58 @@
+name: Android APK
+
+# Buduje instalowalny plik APK bez konta Expo.
+# Gotowy plik: zakładka Actions -> uruchomienie -> sekcja "Artifacts" -> podchody-apk.
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/tender-goodall-xuly1j, main, master]
+    paths-ignore: ['**.md']
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Instalacja zależności
+        run: npm ci
+
+      - name: Typecheck i testy
+        run: |
+          npx tsc --noEmit
+          npm test
+
+      - name: Generowanie projektu Android (prebuild)
+        run: npx expo prebuild --platform android --no-install
+        env:
+          EXPO_NO_TELEMETRY: 1
+
+      - name: Budowanie APK (release)
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+
+      - name: Zmiana nazwy pliku
+        run: cp android/app/build/outputs/apk/release/app-release.apk podchody-${{ github.run_number }}.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: podchody-apk
+          path: podchody-*.apk
+          retention-days: 30

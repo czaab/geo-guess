@@ -88,6 +88,37 @@ tests/logic.test.mjs      testy jednostkowe
 Mapa korzysta z kafelków **OpenStreetMap** (bez klucza API), więc do jej wyświetlenia potrzebny jest internet.
 Samo sprawdzanie pozycji działa bez sieci.
 
+## Instalacja na telefonie i publikacja
+
+### Plik APK (Android): GitHub Actions, bez konta Expo
+Każdy push na gałąź `claude/tender-goodall-xuly1j`, `main` lub `master` uruchamia workflow
+`.github/workflows/android-apk.yml`. Można go też włączyć ręcznie: **Actions → Android APK → Run workflow**.
+1. Wejdź w **Actions** w repozytorium na GitHubie i otwórz ostatnie uruchomienie „Android APK”.
+2. Na dole, w sekcji **Artifacts**, pobierz `podchody-apk` (ZIP z plikiem `.apk`).
+3. Wyślij plik `.apk` na telefon i otwórz go. Android zapyta o zgodę na instalację z nieznanego źródła.
+
+APK jest podpisany kluczem debug, co wystarcza do instalacji poza sklepem.
+Do Google Play potrzebny jest własny klucz albo build EAS (poniżej).
+
+### Plik APK przez EAS (chmura Expo, alternatywa)
+Wymaga darmowego konta na expo.dev. Uruchom na swoim komputerze:
+```bash
+npx eas-cli@latest login
+npx eas-cli@latest build --platform android --profile preview   # APK (profil w eas.json)
+npx eas-cli@latest build --platform android --profile production # AAB do Google Play
+npx eas-cli@latest build --platform ios --profile preview        # iPhone (wymaga konta Apple Developer)
+```
+Po zakończeniu buildu EAS poda link i kod QR do pobrania pliku.
+
+### Wersja web: GitHub Pages
+Workflow `.github/workflows/web-pages.yml` buduje stronę i publikuje ją pod `https://czaab.github.io/geo-guess/`.
+Jednorazowo włącz Pages: **Settings → Pages → Source: GitHub Actions**, a potem uruchom workflow ponownie.
+Lokalizacja w przeglądarce wymaga HTTPS, a GitHub Pages je zapewnia.
+
+Inne hostingi: `npx expo export --platform web` tworzy statyczną stronę w katalogu `dist/`
+(np. dla Netlify/Vercel; tam też skopiuj `index.html` do `404.html` albo ustaw przekierowanie SPA).
+Jeśli strona ma działać w podkatalogu, ustaw zmienną `PODCHODY_BASE_URL`, np. `/geo-guess`.
+
 ## Dalsze kroki (roadmapa)
 
 - **Pobieranie z chmury po kodzie QR.** Format paczki (`src/lib/package.ts`, pole `version`) jest gotowy do tego,
@@ -95,7 +126,4 @@ Samo sprawdzanie pozycji działa bez sieci.
   (np. `podchody://hunt/ABC123`; schemat `podchody` jest już ustawiony w `app.json`).
   Do dodania: backend (np. Supabase/Firebase), ekran skanera (`expo-camera`) i pobieranie paczki do lokalnej bazy.
 - **Ukrywanie współrzędnych przed graczem**, np. sprawdzanie trafienia po stronie serwera albo zaszyfrowane punkty.
-- **Publikacja w sklepach** przez EAS Build (`npx eas-cli build`). W Expo Go wszystko działa bez tego.
-- **Hosting wersji web.** Zbudujesz ją komendą `npx expo export --platform web` (katalog `dist/`).
-  `expo-sqlite` na webie zaleca nagłówki `Cross-Origin-Embedder-Policy: credentialless`
-  i `Cross-Origin-Opener-Policy: same-origin` (w trybie deweloperskim ustawia je `metro.config.js`).
+- **Publikacja w sklepach** (Google Play / App Store) przez `eas build` i `eas submit`.
