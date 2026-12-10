@@ -115,6 +115,20 @@ Workflow `.github/workflows/web-pages.yml` buduje stronę i publikuje ją pod `h
 Jednorazowo włącz Pages: **Settings → Pages → Source: GitHub Actions**, a potem uruchom workflow ponownie.
 Lokalizacja w przeglądarce wymaga HTTPS, a GitHub Pages je zapewnia.
 
+### Wersja web: Railway
+Repozytorium zawiera `Dockerfile`, `Caddyfile` i `railway.json`. Railway buduje statyczny eksport Expo,
+a Caddy serwuje go na porcie z `$PORT` z nagłówkami COOP/COEP (wymaganymi przez SQLite w przeglądarce)
+i z przekierowaniem podstron na `index.html`.
+1. Na [railway.com](https://railway.com) wybierz **New Project → Deploy from GitHub repo** i wskaż `geo-guess`.
+2. W ustawieniach serwisu wybierz gałąź do deployu (**Settings → Source → Branch**).
+   Railway sam znajdzie `railway.json` i zbuduje obraz z `Dockerfile`.
+3. W **Settings → Networking** kliknij **Generate Domain**, żeby dostać adres `https://…up.railway.app` (HTTPS jest wymagany do GPS).
+
+Każdy push na wybraną gałąź automatycznie robi nowy deploy. Lokalny test obrazu:
+```bash
+docker build -t podchody-web . && docker run --rm -p 8080:8080 podchody-web   # http://localhost:8080
+```
+
 Inne hostingi: `npx expo export --platform web` tworzy statyczną stronę w katalogu `dist/`
 (np. dla Netlify/Vercel; tam też skopiuj `index.html` do `404.html` albo ustaw przekierowanie SPA).
 Jeśli strona ma działać w podkatalogu, ustaw zmienną `PODCHODY_BASE_URL`, np. `/geo-guess`.
