@@ -1,12 +1,11 @@
 import { Stack } from 'expo-router';
-import { SQLiteProvider } from 'expo-sqlite';
 import { StatusBar } from 'expo-status-bar';
-import { DATABASE_NAME, initializeDatabase } from '../lib/db';
+import { DatabaseGate } from '../components/DatabaseGate';
 import { colors } from '../lib/theme';
 
 export default function RootLayout() {
   return (
-    <SQLiteProvider databaseName={DATABASE_NAME} onInit={initializeDatabase}>
+    <DatabaseGate>
       <StatusBar style="dark" />
       <Stack
         screenOptions={{
@@ -21,6 +20,6 @@ export default function RootLayout() {
         <Stack.Screen name="edit/[id]" options={{ title: 'Edytor zagadki' }} />
         <Stack.Screen name="play/[id]" options={{ title: 'Gra' }} />
       </Stack>
-    </SQLiteProvider>
+    </DatabaseGate>
   );
 }
