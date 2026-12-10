@@ -23,7 +23,11 @@
     },
     "web": {
       "favicon": "./assets/favicon.png",
-      "output": "single"
+      "output": "single",
+      "name": "Podchody",
+      "lang": "pl",
+      "themeColor": "#2F6B3F",
+      "description": "Gra terenowa: układaj trasy z podpowiedziami i szukaj punktów z GPS."
     },
     "plugins": [
       [

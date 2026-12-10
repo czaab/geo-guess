@@ -1,5 +1,5 @@
 # Wersja web Podchodów do hostingu na Railway (lub dowolnym hostingu kontenerów).
-# Etap 1: statyczny eksport Expo. Etap 2: Caddy serwuje dist/ z wymaganymi nagłówkami.
+# Etap 1: statyczny eksport Expo jako PWA. Etap 2: Caddy serwuje dist/ z wymaganymi nagłówkami.
 
 FROM node:22-alpine AS build
 WORKDIR /app
@@ -10,7 +10,8 @@ ENV EXPO_NO_TELEMETRY=1
 # Pusta wartość = strona w katalogu głównym domeny (np. https://podchody.up.railway.app/).
 ARG PODCHODY_BASE_URL=
 ENV PODCHODY_BASE_URL=${PODCHODY_BASE_URL}
-RUN npx expo export --platform web
+# Eksport Expo + manifest i service worker PWA (scripts/pwa.mjs).
+RUN npm run build:web
 
 FROM caddy:2-alpine
 COPY Caddyfile /etc/caddy/Caddyfile

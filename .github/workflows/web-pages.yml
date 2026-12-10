@@ -27,8 +27,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Eksport web
-        run: npx expo export --platform web
+      - name: Eksport web (PWA)
+        run: npm run build:web
         env:
           PODCHODY_BASE_URL: /${{ github.event.repository.name }}
       - name: Obsługa odświeżania podstron (SPA)

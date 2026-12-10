@@ -3,7 +3,7 @@
   "build": {
     "builder": "DOCKERFILE",
     "dockerfilePath": "Dockerfile",
-    "watchPatterns": ["src/**", "assets/**", "app.json", "app.config.js", "metro.config.js", "package.json", "package-lock.json", "Dockerfile", "Caddyfile"]
+    "watchPatterns": ["src/**", "assets/**", "app.json", "app.config.js", "metro.config.js", "public/**", "scripts/**", "package.json", "package-lock.json", "Dockerfile", "Caddyfile"]
   },
   "deploy": {
     "healthcheckPath": "/",

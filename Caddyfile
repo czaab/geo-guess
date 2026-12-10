@@ -14,9 +14,12 @@
 		X-Content-Type-Options nosniff
 	}
 
-	# Pliki z hashem w nazwie można cache'ować na stałe.
-	@hashed path /_expo/static/*
+	# Pliki z hashem w nazwie można cache'ować na stałe. Reszta (index.html, sw.js,
+	# manifest, ikony) jest sprawdzana przy każdym wejściu, żeby nowa wersja szybko docierała.
+	@hashed path /_expo/static/* /assets/*
 	header @hashed Cache-Control "public, max-age=31536000, immutable"
+	@unhashed not path /_expo/static/* /assets/*
+	header @unhashed Cache-Control "no-cache"
 
 	# Odświeżanie podstron (SPA): nieznane ścieżki -> index.html.
 	try_files {path} /index.html

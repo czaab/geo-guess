@@ -110,13 +110,25 @@ npx eas-cli@latest build --platform ios --profile preview        # iPhone (wymag
 ```
 Po zakończeniu buildu EAS poda link i kod QR do pobrania pliku.
 
+### Aplikacja PWA (instalacja z przeglądarki)
+Wersja web to **PWA**: można ją zainstalować na ekranie głównym telefonu i działa bez internetu
+(poza kafelkami mapy). Na iPhonie: Safari → **Udostępnij → Do ekranu początkowego**.
+Na Androidzie: Chrome → menu **⋮ → Zainstaluj aplikację** (albo baner instalacji).
+
+Budowanie: `npm run build:web`. Robi to `expo export --platform web`, a potem `scripts/pwa.mjs`:
+- wstawia podścieżkę hostingu (`PODCHODY_BASE_URL`) w `public/index.html` i `public/manifest.webmanifest`,
+- generuje service worker (`dist/sw.js`, Workbox), który zapisuje całą aplikację do pamięci offline.
+
+Ikony PWA są w `public/icons/`. Po wdrożeniu nowej wersji service worker podmienia ją przy następnym otwarciu aplikacji.
+W trybie `npx expo start` service worker się nie rejestruje.
+
 ### Wersja web: GitHub Pages
 Workflow `.github/workflows/web-pages.yml` buduje stronę i publikuje ją pod `https://czaab.github.io/geo-guess/`.
 Jednorazowo włącz Pages: **Settings → Pages → Source: GitHub Actions**, a potem uruchom workflow ponownie.
 Lokalizacja w przeglądarce wymaga HTTPS, a GitHub Pages je zapewnia.
 
 ### Wersja web: Railway
-Repozytorium zawiera `Dockerfile`, `Caddyfile` i `railway.json`. Railway buduje statyczny eksport Expo,
+Repozytorium zawiera `Dockerfile`, `Caddyfile` i `railway.json`. Railway buduje PWA (`npm run build:web`),
 a Caddy serwuje go na porcie z `$PORT` z nagłówkami COOP/COEP (wymaganymi przez SQLite w przeglądarce)
 i z przekierowaniem podstron na `index.html`.
 1. Na [railway.com](https://railway.com) wybierz **New Project → Deploy from GitHub repo** i wskaż `geo-guess`.
@@ -129,7 +141,7 @@ Każdy push na wybraną gałąź automatycznie robi nowy deploy. Lokalny test ob
 docker build -t podchody-web . && docker run --rm -p 8080:8080 podchody-web   # http://localhost:8080
 ```
 
-Inne hostingi: `npx expo export --platform web` tworzy statyczną stronę w katalogu `dist/`
+Inne hostingi: `npm run build:web` tworzy statyczną stronę w katalogu `dist/`
 (np. dla Netlify/Vercel; tam też skopiuj `index.html` do `404.html` albo ustaw przekierowanie SPA).
 Jeśli strona ma działać w podkatalogu, ustaw zmienną `PODCHODY_BASE_URL`, np. `/geo-guess`.
 
